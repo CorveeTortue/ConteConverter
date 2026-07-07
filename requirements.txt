@@ -1,0 +1,33 @@
+customtkinter
+PyMuPDF
+pdf2docx
+# python-docx : jusqu'ici tirée seulement transitivement par pdf2docx, mais le
+# converter txt_to_docx l'importe directement (`from docx import Document`),
+# elle devient donc une dépendance contractuelle du projet à déclarer
+# explicitement.
+python-docx
+pytest
+pyinstaller
+# Piège opencv : RapidOCR déclare opencv-python (full) en dépendance, mais ce
+# projet utilise opencv-python-headless. Les deux paquets partagent le même
+# dossier cv2/, donc après un `pip install -r requirements.txt` qui aurait
+# installé la version full, il faut la remplacer :
+#   pip uninstall -y opencv-python
+#   pip install --force-reinstall --no-deps opencv-python-headless
+rapidocr>=3
+onnxruntime
+# numpy : de fait tiré par onnxruntime, mais utilisé explicitement pour passer
+# les pages PDF rasterisées (repli OCR de pdf_to_txt) au moteur RapidOCR.
+numpy
+# Pillow : de fait tirée transitivement par rapidocr, mais les converters
+# WebP (à commencer par webp_to_png) l'importent directement
+# (`from PIL import Image`) car PyMuPDF ne sait pas lire le WebP ; elle
+# devient donc une dépendance contractuelle du projet à déclarer explicitement.
+Pillow
+# markdown : parseur Markdown pur Python ; le converter md_to_pdf l'importe
+# directement (`import markdown`) → dépendance contractuelle explicite.
+markdown
+# pillow-heif : greffe le décodage HEIF/HEIC dans Pillow via
+# `register_heif_opener()` ; le converter heic_to_jpg l'importe directement,
+# à déclarer explicitement même si Pillow est déjà présente.
+pillow-heif
