@@ -1,0 +1,56 @@
+# Release automatique : à chaque tag vX.Y.Z poussé, compile
+# ConteConverter.exe sur un runner Windows et l'attache à une Release
+# GitHub. Les utilisateurs téléchargent l'exe, personne ne le reconstruit.
+#
+# Ce fichier vit dans le dépôt de travail et part dans l'export public
+# (liste blanche de scripts/publier.sh) ; le tag est posé par ce même
+# script, le push du tag déclenche ce workflow.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Installer les dépendances
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          # Piège opencv (voir requirements.txt) : rapidocr déclare la
+          # version full, le projet utilise la headless — les deux
+          # partagent le dossier cv2/, il faut remplacer explicitement.
+          pip uninstall -y opencv-python
+          pip install --force-reinstall --no-deps opencv-python-headless
+
+      - name: Installer FFmpeg (build essentials gyan.dev, cf. README)
+        shell: pwsh
+        run: |
+          $release = Invoke-RestMethod "https://api.github.com/repos/GyanD/codexffmpeg/releases/latest"
+          $asset = $release.assets | Where-Object { $_.name -like "*-essentials_build.zip" } | Select-Object -First 1
+          Invoke-WebRequest $asset.browser_download_url -OutFile ffmpeg.zip
+          Expand-Archive ffmpeg.zip -DestinationPath ffmpeg-tmp
+          New-Item -ItemType Directory -Force assets/ffmpeg | Out-Null
+          Copy-Item ffmpeg-tmp/*/bin/ffmpeg.exe assets/ffmpeg/ffmpeg.exe
+
+      - name: Tests (hors GUI)
+        run: python -m pytest -m "not gui" -q
+
+      - name: Compiler l'exécutable
+        run: pyinstaller --noconfirm ConteConverter.spec
+
+      - name: Publier la Release avec l'exe
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/ConteConverter.exe

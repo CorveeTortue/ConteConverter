@@ -1,10 +1,19 @@
 # Conteconverter
 
 Application desktop Windows de conversion de fichiers (audio, image,
-document) en Python / `customtkinter`. En cours de construction —
-voir `CLAUDE.md` pour l'état d'avancement et l'architecture.
+document) en Python / `customtkinter`.
 
-## Installation
+## Télécharger (utilisateurs)
+
+Aucun prérequis : télécharger `ConteConverter.exe` depuis la page
+**[Releases](https://github.com/CorveeTortue/ConteConverter/releases)**
+et le lancer — tout est embarqué (FFmpeg et modèles OCR compris).
+
+Au premier lancement, Windows SmartScreen peut afficher « Windows a
+protégé votre ordinateur » (exécutable non signé) : cliquer
+« Informations complémentaires » puis « Exécuter quand même ».
+
+## Installation (depuis les sources)
 
 ```bash
 python -m venv .venv
@@ -44,6 +53,10 @@ Produit `dist/ConteConverter.exe` (onefile, sans console). Le spec embarque
 le dossier `assets/` tel quel : installer `assets/ffmpeg/ffmpeg.exe`
 **avant** le build (voir ci-dessus) pour que les conversions audio
 fonctionnent dans l'exécutable.
+
+Les exécutables de la page Releases sont compilés automatiquement par
+GitHub Actions (`.github/workflows/release.yml`) à chaque tag `vX.Y.Z` :
+mêmes étapes (dépendances, FFmpeg, tests, PyInstaller), aucun build manuel.
 
 ## Licence
 
